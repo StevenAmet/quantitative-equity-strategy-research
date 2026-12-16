@@ -1,0 +1,10 @@
+{
+  "source": "Yahoo Finance \u2014 adjusted daily open/close, reported volume",
+  "test_start": "2020-01-02",
+  "test_end": "2025-12-31",
+  "ticker_count": 30,
+  "cost_bps": 10,
+  "initial_usd": 100000,
+  "cash_rate": 0,
+  "raw_price_rows": 85746
+}
