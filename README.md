@@ -88,14 +88,14 @@ python research.py --source demo
 
 It writes to `demo_outputs/`, never replacing the historical results. Synthetic dates are weekdays, not exchange trading sessions. Supply your own validated adjusted price data with `python research.py --source csv --csv prices.csv` (columns Date, Ticker, Open, Close, Volume; every ticker required). CSV provenance remains the user's responsibility.
 
-### Optional performance viewer (no deployment required)
+### Interactive performance dashboard
 
 ```bash
 pip install -r requirements-viewer.txt
 streamlit run viewer.py
 ```
 
-The small viewer reads the saved results. It does not download prices or make trading decisions. Choose strategies to compare and inspect the charts. Historical and demonstration results are clearly distinguished.
+The dashboard uses the same dark institutional style as the City Explorer, with teal guide and amber worked examples. Choose a strategy and benchmark, compare against SPY as a second reference, change the example starting investment, inspect the actual prediction counts and always-up classification benchmark, and test the saved 0/10/25 bps cost scenarios. Metric question marks and table headings explain the terms; the interpretations use the selected saved results. Read the [dashboard guide](docs/VIEWER_GUIDE.md). No live price download or trading. Deploy `viewer.py` from main using Streamlit Community Cloud (Python 3.12); dependencies are in requirements.txt. Historical and synthetic results stay distinct. The independent viewer validation workflow checks changes without rerunning the historical market-data download; use the historical workflow manually after research dependency changes.
 
 ## GitHub Actions
 

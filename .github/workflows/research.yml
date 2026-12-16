@@ -1,6 +1,11 @@
 name: Validate equity research
 on:
   push:
+    paths:
+      - 'research.py'
+      - 'report.py'
+      - 'tests/test_research.py'
+      - 'Quantitative_Equity_Research.ipynb'
   pull_request:
   workflow_dispatch:
 permissions:

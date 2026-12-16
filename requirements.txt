@@ -6,3 +6,5 @@ yfinance>=0.2.54,<2
 pytest>=8,<10
 jupyterlab>=4,<5
 nbconvert>=7,<8
+streamlit>=1.40,<2
+altair>=5,<7
