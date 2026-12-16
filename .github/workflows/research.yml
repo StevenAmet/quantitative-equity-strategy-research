@@ -1,0 +1,62 @@
+name: Validate equity research
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: equity-research-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q research.py report.py viewer.py
+      - run: python -m pytest -q
+      - run: python research.py --source demo
+  historical:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Generate labelled demonstration
+        run: python research.py --source demo
+      - run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=180 Quantitative_Equity_Research.ipynb
+      - name: Publish demonstration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo_outputs/ Quantitative_Equity_Research.ipynb
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "research: publish clearly labelled demonstration"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - run: python research.py --source yahoo
+      - run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=180 Quantitative_Equity_Research.ipynb
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: historical-equity-research
+          path: |
+            outputs/
+            Quantitative_Equity_Research.ipynb
+      - name: Publish historical results
+        run: |
+          git add outputs/ Quantitative_Equity_Research.ipynb
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "research: publish historical backtesting results"
+          git pull --rebase origin main
+          git push origin HEAD:main
